@@ -46,21 +46,11 @@ class CommandeRepository extends Repository
 
     return Commande::creerEtHydrate($commande);
   }
-  /* public function trouverCommandeParNb(int $nbCommande): bool
-  {
-    $sql = 'SELECT COUNT(*) FROM commande
-    WHERE nb_commande = :nb_commande';
-
-    $statement = $this->pdo->prepare($sql);
-    $statement->bindValue(':nb_commande', $nbCommande, PDO::PARAM_INT);
-    $statement->execute();
-
-    return $statement->fetchColumn();
-  } */
 
   public function trouverCommande()
   {
-    $sql = 'SELECT * FROM commande INNER JOIN status ON commande.status_id = status.status_id';
+    $sql = 'SELECT * FROM commande INNER JOIN status ON commande.status_id = status.status_id
+    ORDER BY commande.status_id, commande.date_livraison';
 
     $statement = $this->pdo->prepare($sql);
     $statement->execute();

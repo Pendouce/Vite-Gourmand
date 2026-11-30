@@ -178,7 +178,13 @@ class CommandeController extends Controller
       $role = $_SESSION['role_id'];
 
       $commandes = $this->commandeService->afficherCommandes($role);
-      $this->render('pages/employe/commandes', ['commandes' => $commandes]);
+      $statuts = $this->commandeService->afficherStatusCommandes();
+      $statut = $this->afficheStatut($commandes);
+
+      $this->render('pages/employe/commandes', [
+        'commandes' => $commandes, 
+        'statuts' => $statuts, 'statut' => $statut,
+        'titre' => 'commandes']);
     }
 
     public function afficherMesCommandes(){
@@ -189,7 +195,18 @@ class CommandeController extends Controller
 
       try{
         $commandes = $this->commandeService->afficherCommandesUser($userId, $role);
-        $statut = array_map(fn($commande) => 
+        $statut = $this->afficheStatut($commandes);
+
+        $this->render('pages/client/mesCommandes', ['commandes' => $commandes, 'statut' => $statut,
+        'titre' => 'mes commandes']);
+      }catch(Exception $e){
+        $_SESSION['erreur'] = $e->getMessage();
+      }
+    }
+
+    private function afficheStatut(array $commandes): array
+    {
+      $statut = array_map(fn($commande) => 
           $this->affichageStatutService->couleurStatutCommande($commande->getStatusId())
         , $commandes);
 
@@ -198,12 +215,7 @@ class CommandeController extends Controller
           $statutId = $commande->getStatusId();
           $statut[$statutId] = $this->affichageStatutService->couleurStatutCommande($statutId);
         }
-
-        $this->render('pages/client/mesCommandes', ['commandes' => $commandes, 'statut' => $statut,
-        'titre' => 'mes commandes']);
-      }catch(Exception $e){
-        $_SESSION['erreur'] = $e->getMessage();
-      }
+      return $statut;
     }
 
     public function afficherDetailsCommande(){
@@ -397,18 +409,15 @@ class CommandeController extends Controller
       $this->checkCsrfToken();
 
       $commandeId = (int) $_POST['id'];
-      $status = (int)$_POST['status_id'];
+      $statut = (int)$_POST['status_id'];
       $role = $_SESSION['role_id'];
 
       try{
-        $this->commandeService->modifierStatusCommande($commandeId, $status, $role);
-        $_SESSION['succes'] = 'Status modifié';
-        header('location: /commandes');
-        exit;
+        $this->commandeService->modifierStatusCommande($commandeId, $statut, $role);
+        echo json_encode(['succes' => true]);
       }catch(Exception $e){
         $_SESSION['erreur'] = $e->getMessage();
-        header('location: /commandes');
-        exit;
+        echo json_encode(['succes' => false, 'message' => $e->getMessage()]);
       }
     }
     
@@ -452,11 +461,11 @@ class CommandeController extends Controller
       try{
         $this->commandeService->annulerCommande($commandeId, $roleId, $userId, $motif);
        $_SESSION['succes'] = 'Commande annulée';
-        header('location: /mesCommandes');
+        header('location: /commandes');
         exit;
       }catch(Exception $e){
         $_SESSION['erreur'] = $e->getMessage();
-        header('location: /mesCommandes');
+        header('location: /commandes');
         exit;
       }
   }

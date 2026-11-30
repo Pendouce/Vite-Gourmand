@@ -1,10 +1,11 @@
 <?php require_once(APP_ROOT.'/templates/layouts/header.php');?>
 <?php require_once(APP_ROOT.'/templates/layouts/pageBanner.php');?>
+<?php require_once(APP_ROOT.'/templates/layouts/liensCarteCommande.php');?>
 
+<?php /** @var int $role */ ?>
 <?php /** @var object $commandes */ ?>
 <?php /** @var string $statut */ ?>
-<?php /** @var int $role */ ?>
-<?php /** @var string $csrfToken */ ?>
+<?php /** @var int $csrfToken */ ?>
 
 <div class="contenue-page">
   <div class="divBlockRetour w-full py-6">

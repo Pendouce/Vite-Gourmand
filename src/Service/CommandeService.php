@@ -215,9 +215,13 @@ class CommandeService
   {
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE])) throw new AccesRefuseException();
     
-    $commande = $this->commandeRepository->trouverCommande();
+    $commandes = $this->commandeRepository->trouverCommande();
+    foreach($commandes as $commande){
+      $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
+      $commande->setUser($user);
+    }
     
-    return $this->ajouterElementCommande($commande);
+    return $this->ajouterElementCommande($commandes);
   }
 
   public function afficherCommandesUser(int $userId, int $role)
@@ -654,6 +658,9 @@ class CommandeService
 
     $user = $this->userRepository->trouveUtilisateurById($userId);
     $commande = $this->commandeRepository->trouverCommandeParId($commandeId);
+    $uss = $this->userRepository->trouveUtilisateurById($commande->getUserId());
+
+    $commande->setUser($uss);
 
     VerifService::verifExisteEnBase($commande, 'cette commande');
 

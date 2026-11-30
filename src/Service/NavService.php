@@ -74,4 +74,29 @@ class NavService
 
     return $carteRole;
   }
+
+
+  // Methode pour l'affichage des liens de commandes
+  public function lienCommande(int $role, string $page): array
+  {
+    $carteRole = match ($role) {
+      ROLE_ADMIN, ROLE_EMPLOYE =>[
+        ['label' => 'Commandes', 'url' => '/commandes'],
+        ['label' => 'Mes commandes', 'url' => '/mesCommandes'],
+      ],
+      default =>[
+        ['label' => 'Mes commandes', 'url' => '/mesCommandes'],
+      ],
+    };
+
+    foreach($carteRole as &$carte){
+      $carte['classeActive'] = $carte['url'] === $page ? 'active' : "";
+    }
+
+    unset($carte);
+
+    return $carteRole;
+  }
+
+
 }
