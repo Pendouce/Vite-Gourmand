@@ -97,18 +97,24 @@
                 <p><?= htmlspecialchars($commande->getDateLivraison()->format('d/m/Y'))?></p>
                 <p><?= htmlspecialchars($commande->getPrixTotal()) ?> €</p>
 
+              <?php if($commande->getStatusId() === STATUT_ANNULEE): ?>
+                <p class="justify-self-center text-center text-sm sm:text-base px-2 sm:px-4 min-h-10 <?= $statut[$commande->getStatusId()] ?>"><?= htmlspecialchars($commande->getLibelle()) ?></p>
+              <?php else: ?>
                 <div class="divStatut <?= $statut[$commande->getStatusId()] ?> text-sm sm:text-base px-2 sm:px-4 min-h-10" data-commande-id="<?= $commande->getCommandeId() ?>" data-classe-statut-commande="<?= $statut[$commande->getStatusId()] ?>">
                   <div class="divBlockRetourMessage"></div>
                   <select name="status_id" class="selectStatut w-full">
                     <?php foreach($statuts as $statutCommande): ?>
+                      <?php if($statutCommande->getStatusId() !== STATUT_ANNULEE): ?>
                       <option class="text-center border-none" value="<?= htmlspecialchars($statutCommande->getStatusId()) ?>" 
-                      <?= $commande->getStatusId() === $statutCommande->getStatusId() ? 'selected' : '' ?>
-                        data-classe-statut="<?= $statut[$statutCommande->getStatusId()] ?>">
-                      <?= htmlspecialchars($statutCommande->getLibelle()) ?>
-                    </option>
+                        <?= $commande->getStatusId() === $statutCommande->getStatusId() ? 'selected' : '' ?>
+                          data-classe-statut="<?= $statut[$statutCommande->getStatusId()] ?>">
+                        <?= htmlspecialchars($statutCommande->getLibelle()) ?>
+                      </option>
+                      <?php endif; ?>
                     <?php endforeach; ?>
                   </select>
                 </div>
+              <?php endif; ?>
 
                 <div class="col-span-full md:col-span-1">
                   <div class="flex justify-between items-center px-4 md:px-0">
@@ -119,7 +125,7 @@
                         </div>
                         <div>
                           <button class="btnAnnulerCommande btn-form px-6 py-2 rounded-1xl md:px-5" type="button" 
-                          data-nom="<?= $commande->getUser()->getNom() ." ". $commande->getUser()->getPrenom() ?>" data-id="<?= $commande->getCommandeId() ?>"
+                          data-nom="<?= htmlspecialchars($commande->getUser()->getNom()) ." ". htmlspecialchars($commande->getUser()->getPrenom()) ?>" data-id="<?= $commande->getCommandeId() ?>"
                           data-nb-commande="<?= $commande->getNbCommande() ?>">Annuler</button>
                         </div>
 
