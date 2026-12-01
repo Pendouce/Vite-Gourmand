@@ -3,10 +3,20 @@
 namespace App\Repository;
 
 use App\Entity\Commande;
+use App\Repository\CommandeBoissonRepository;
 use PDO;
 
 class CommandeRepository extends Repository
 {
+  public function __construct(
+    private UserRepository $userRepository,
+    private CommandeMenuRepository $commandeMenuRepository,
+    private CommandePrestaRepository $commandePrestaRepository,
+    private CommandeBoissonRepository $commandeBoissonRepository,
+  ) {
+    parent::__construct();
+  }
+
   // Create 
   public function creerCommande(array $data)
   {
@@ -59,7 +69,7 @@ class CommandeRepository extends Repository
     $tabCommande = [];
 
     foreach($data as $commande){
-      $tabCommande[] = Commande::creerEtHydrate($commande);
+      $tabCommande[] = $this->hydraterObjetCommande(Commande::creerEtHydrate($commande));
     }
 
     return $tabCommande;
@@ -78,7 +88,7 @@ class CommandeRepository extends Repository
     $tabCommande = [];
 
     foreach($data as $commande){
-      $tabCommande[] = Commande::creerEtHydrate($commande);
+      $tabCommande[] = $this->hydraterObjetCommande(Commande::creerEtHydrate($commande));
     }
 
     return $tabCommande;
@@ -101,7 +111,7 @@ class CommandeRepository extends Repository
       return false;
     }
 
-    return Commande::creerEtHydrate($commande);
+    return $this->hydraterObjetCommande(Commande::creerEtHydrate($commande));
   }
 
   public function trouverCommandeFiltre(array $filtres)
@@ -152,7 +162,7 @@ class CommandeRepository extends Repository
     $tabCommande = [];
 
     foreach($data as $commande){
-      $tabCommande[] = Commande::creerEtHydrate($commande);
+      $tabCommande[] = $this->hydraterObjetCommande(Commande::creerEtHydrate($commande));
     }
 
     return $tabCommande;
@@ -182,5 +192,19 @@ class CommandeRepository extends Repository
     $statement->bindValue(':status_id', $status, PDO::PARAM_INT);
     $statement->bindValue(':commande_id', $commandId, PDO::PARAM_INT);
     $statement->execute();
+  }
+
+  private function hydraterObjetCommande(Commande $commande): Commande
+  {
+    $userCommande = $this->userRepository->trouveUtilisateurById($commande->getUserId());
+    $menusCommande = $this->commandeMenuRepository->trouverMenuDeLaCommande($commande->getCommandeId());
+    $boissonsCommande = $this->commandeBoissonRepository->trouverBoissonDeLaCommande($commande->getCommandeId());
+    $prestasCommande = $this->commandePrestaRepository->trouverPrestaDeLaCommande($commande->getCommandeId());
+    $commande->setUser($userCommande);
+    $commande->setCommandeMenus($menusCommande);
+    $commande->setCommandeBoissons($boissonsCommande);
+    $commande->setCommandePrestations($prestasCommande);
+
+    return $commande;
   }
 }

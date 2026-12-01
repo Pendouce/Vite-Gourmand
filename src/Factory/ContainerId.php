@@ -95,7 +95,12 @@ class ContainerId
   public static function getCommandeService(): CommandeService
   {
     return new CommandeService(
-      new CommandeRepository(),
+      new CommandeRepository(
+        new UserRepository(),
+        new CommandeMenuRepository(),
+        new CommandePrestaRepository(),
+        new CommandeBoissonRepository()
+      ),
       new CommandePrestaRepository(),
       new CommandeMenuRepository(),
       new CommandeBoissonRepository(),
@@ -124,7 +129,12 @@ class ContainerId
   {
     return new AvisService(
       new AvisRepository(),
-      new CommandeRepository()
+      new CommandeRepository(
+        new UserRepository(),
+        new CommandeMenuRepository(),
+        new CommandePrestaRepository(),
+        new CommandeBoissonRepository()
+      )
     );
   }
 

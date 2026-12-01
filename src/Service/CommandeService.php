@@ -216,12 +216,8 @@ class CommandeService
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE])) throw new AccesRefuseException();
     
     $commandes = $this->commandeRepository->trouverCommande();
-    foreach($commandes as $commande){
-      $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
-      $commande->setUser($user);
-    }
-    
-    return $this->ajouterElementCommande($commandes);
+
+    return $commandes;
   }
 
   public function afficherCommandesUser(int $userId, int $role)
@@ -229,12 +225,8 @@ class CommandeService
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE, ROLE_UTILISATEUR])) throw new AccesRefuseException();
 
     $commandes = $this->commandeRepository->trouverCommandeUser($userId);
-    foreach($commandes as $commande){
-      $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
-      $commande->setUser($user);
-    }
     
-    return $this->ajouterElementCommande($commandes);
+    return $commandes;
   }
 
   public function afficherDetailsCommande(int $idCommande, int $userId, int $role)
@@ -244,31 +236,15 @@ class CommandeService
 
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE]) && $commande->getUserId() !== $userId) throw new AccesRefuseException();
 
-    $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
-    VerifService::verifExisteEnBase($user, "cet utilisateur"); 
-
-    $commande->setUser($user);
-
-    if($role === ROLE_UTILISATEUR && $commande->getUserId() !== $user->getUserId()){
-      throw new Exception("Vous n'avez pas accèes a cette commande");
-    }
-
-    $commandeElement = $this->ajouterElementCommande([$commande]);
+    VerifService::verifExisteEnBase($commande->getUser(), "cet utilisateur"); 
     
-    return $commandeElement[0];
+    return $commande;
   }
 
   public function afficherCommandesFiltre(array $commandesFiltre, int $role)
   {
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE])) throw new AccesRefuseException();
     $commandes = $this->commandeRepository->trouverCommandeFiltre($commandesFiltre);
-    $this->ajouterElementCommande($commandes);
-
-    foreach ($commandes as $commande) {
-        // Récupérer le user lié à la commande
-        $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
-        $commande->setUser($user);
-    }
 
     return $commandes;
   }
@@ -535,7 +511,7 @@ class CommandeService
   private function actionModifStatus(int $commandeId)
   {
     $commande = $this->commandeRepository->trouverCommandeParId($commandeId);
-    $user = $this->userRepository->trouveUtilisateurById($commande->getUserId());
+    $user = $commande->getUser();
     $status = $commande->getStatusId();
     $prestaCommande = $this->commandePrestaRepository->trouverPrestaDeLaCommande($commandeId);
 
@@ -658,9 +634,6 @@ class CommandeService
 
     $user = $this->userRepository->trouveUtilisateurById($userId);
     $commande = $this->commandeRepository->trouverCommandeParId($commandeId);
-    $uss = $this->userRepository->trouveUtilisateurById($commande->getUserId());
-
-    $commande->setUser($uss);
 
     VerifService::verifExisteEnBase($commande, 'cette commande');
 
@@ -709,16 +682,6 @@ class CommandeService
       $nbGenere = rand(100, 9999);
     }
     return $nbGenere;
-  }
-
-  private function ajouterElementCommande(array $commandes)
-  {
-    foreach ($commandes as $commande) {
-        $commande->setCommandeMenus($this->commandeMenuRepository->trouverMenuDeLaCommande($commande->getCommandeId()));
-        $commande->setCommandePrestations($this->commandePrestaRepository->trouverPrestaDeLaCommande($commande->getCommandeId()));
-        $commande->setCommandeBoissons($this->commandeBoissonRepository->trouverBoissonDeLaCommande($commande->getCommandeId()));
-    }
-    return $commandes;
   }
 
   private function modificationImpossible(int $nvlDonnees, array $ancDonnees)
