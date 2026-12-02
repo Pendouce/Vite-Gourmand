@@ -71,7 +71,7 @@
       <div>
         <!-- En tete -->
         <div class="col-span-full">
-          <div class="grid grid-cols-4 md:grid-cols-[1fr_2fr_1fr_1fr_1.5fr_1.5fr] gap-3 bg-primary/50 rounded-lg p-2">
+          <div class="grid grid-cols-4 md:grid-cols-[1fr_2fr_1fr_1fr_1.5fr_1.5fr] gap-2 md:gap-3 bg-primary/50 rounded-lg p-2">
             <p>Commande</p>
             <p class="hidden md:block md:justify-self-center">Menu</p>
             <p>Livraison</p>
@@ -84,7 +84,8 @@
         <?php foreach($commandes as $commande): ?>
             <div class="divCommande col-span-full my-2 p-2" data-id="<?= $commande->getCommandeId() ?>">
               <div class="grid grid-cols-4 md:grid-cols-[1fr_2fr_1fr_1fr_1.5fr_1.5fr] gap-3 bg-fond-carte/60 rounded-2xl px-2 py-6 items-center">
-                <div class="col-span-full flex  gap-3 text-primary font-medium">
+                <div class="divBlockRetourMessage col-span-full"></div>
+                <div class="col-span-full flex gap-2 md:gap-3 text-primary font-medium">
                   <p><?= htmlspecialchars($commande->getUser()->getNom()) ?></p>
                   <p><?= htmlspecialchars($commande->getUser()->getPrenom()) ?></p>
                 </div>
@@ -97,20 +98,19 @@
                 <p><?= htmlspecialchars($commande->getDateLivraison()->format('d/m/Y'))?></p>
                 <p><?= htmlspecialchars($commande->getPrixTotal()) ?> €</p>
 
-              <?php if($commande->getStatusId() === STATUT_ANNULEE): ?>
-                <p class="justify-self-center text-center text-sm sm:text-base px-2 sm:px-4 min-h-10 <?= $statut[$commande->getStatusId()] ?>"><?= htmlspecialchars($commande->getLibelle()) ?></p>
+              <?php if($commande->getStatusId() === STATUT_ANNULEE || $commande->getStatusId() === STATUT_TERMINEE): ?>
+                <div>
+                  <p class="text-center text-sm sm:text-base px-1 min-h-10 <?= $statut[$commande->getStatusId()] ?>"><?= htmlspecialchars($commande->getLibelle()) ?></p>
+                </div>
               <?php else: ?>
-                <div class="divStatut <?= $statut[$commande->getStatusId()] ?> text-sm sm:text-base px-2 sm:px-4 min-h-10" data-commande-id="<?= $commande->getCommandeId() ?>" data-classe-statut-commande="<?= $statut[$commande->getStatusId()] ?>">
-                  <div class="divBlockRetourMessage"></div>
+                <div class="divStatut <?= $statut[$commande->getStatusId()] ?> text-xs sm:text-base px-2 sm:px-4 min-h-10" data-commande-id="<?= $commande->getCommandeId() ?>" data-classe-statut-commande="<?= $statut[$commande->getStatusId()] ?>">
                   <select name="status_id" class="selectStatut w-full">
-                    <?php foreach($statuts as $statutCommande): ?>
-                      <?php if($statutCommande->getStatusId() !== STATUT_ANNULEE): ?>
-                      <option class="text-center border-none" value="<?= htmlspecialchars($statutCommande->getStatusId()) ?>" 
+                    <?php foreach($statuts[$commande->getCommandeId()] as $statutCommande): ?>
+                      <option class="text-center" value="<?= htmlspecialchars($statutCommande->getStatusId()) ?>" 
                         <?= $commande->getStatusId() === $statutCommande->getStatusId() ? 'selected' : '' ?>
                           data-classe-statut="<?= $statut[$statutCommande->getStatusId()] ?>">
                         <?= htmlspecialchars($statutCommande->getLibelle()) ?>
                       </option>
-                      <?php endif; ?>
                     <?php endforeach; ?>
                   </select>
                 </div>

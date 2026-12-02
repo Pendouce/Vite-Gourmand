@@ -178,13 +178,18 @@ class CommandeController extends Controller
       $role = $_SESSION['role_id'];
 
       $commandes = $this->commandeService->afficherCommandes($role);
-      $statuts = $this->commandeService->afficherStatusCommandes();
-      $statut = $this->afficheStatut($commandes);
+      //$statuts = $this->commandeService->afficherListeStatusCommandes();
+      $statuts = [];
+      foreach ($commandes as $commande) {
+        $statuts[$commande->getCommandeId()] = $this->commandeService->afficherListeStatusCommandes($commande);
+      }
+      $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
 
       $this->render('pages/employe/commandes', [
         'commandes' => $commandes, 
         'statuts' => $statuts, 'statut' => $statut,
-        'titre' => 'commandes']);
+        'titre' => 'commandes'
+      ]);
     }
 
     public function afficherMesCommandes(){
@@ -195,7 +200,7 @@ class CommandeController extends Controller
 
       try{
         $commandes = $this->commandeService->afficherCommandesUser($userId, $role);
-        $statut = $this->afficheStatut($commandes);
+        $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
 
         $this->render('pages/client/mesCommandes', ['commandes' => $commandes, 'statut' => $statut,
         'titre' => 'mes commandes']);
@@ -204,17 +209,13 @@ class CommandeController extends Controller
       }
     }
 
-    private function afficheStatut(array $commandes): array
+    private function afficheStatut(array $listeStatuts): array
     {
-      $statut = array_map(fn($commande) => 
-          $this->affichageStatutService->couleurStatutCommande($commande->getStatusId())
-        , $commandes);
-
-        $statut = [];
-        foreach ($commandes as $commande) {
-          $statutId = $commande->getStatusId();
-          $statut[$statutId] = $this->affichageStatutService->couleurStatutCommande($statutId);
-        }
+      $statut = [];
+      foreach ($listeStatuts as $s) {
+        $statutId = $s->getStatusId();
+        $statut[$statutId] = $this->affichageStatutService->couleurStatutCommande($statutId);
+      }
       return $statut;
     }
 
@@ -416,7 +417,6 @@ class CommandeController extends Controller
         $this->commandeService->modifierStatusCommande($commandeId, $statut, $role);
         echo json_encode(['succes' => true]);
       }catch(Exception $e){
-        $_SESSION['erreur'] = $e->getMessage();
         echo json_encode(['succes' => false, 'message' => $e->getMessage()]);
       }
     }

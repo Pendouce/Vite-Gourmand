@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Commande;
 use App\Exceptions\AccesRefuseException;
 use App\Repository\BoissonRepository;
 use App\Repository\CommandeBoissonRepository;
@@ -255,6 +256,26 @@ class CommandeService
     return $this->statusRepository->trouverStatus();
   }
 
+  public function afficherListeStatusCommandes(Commande $commande)
+  {
+    $statuts = $this->statusRepository->trouverStatus();
+
+    $liste = [];
+
+    foreach($statuts as $statut){
+      if ($statut->getStatusId() === STATUT_ANNULEE || 
+      ($statut->getStatusId() === STATUT_TERMINEE || 
+      $statut->getStatusId() === STATUT_ATTEND_RETOUR) && 
+      $commande->getStatusId() !== STATUT_ATTEND_RETOUR) {
+        continue;
+      }
+
+      $liste[] = $statut;
+    }
+
+    return $liste;
+  }
+
     // MODIFICATION DE LA COMMANDE
   public function modifierCommande(int $commandeId, int $roleId, array $dataCommande, array $dataMenu, array $dataPresta, array $dataBoisson, float $prixTotalPresta, ?string $motif = null)
   {
@@ -495,16 +516,33 @@ class CommandeService
 
   }
 
-  public function modifierStatusCommande(int $commandeId, int $status, int $role)
+  public function modifierStatusCommande(int $commandeId, int $statut, int $role)
   {
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE])) throw new AccesRefuseException();
 
-    $this->changerStatutCommande($commandeId, $status);
+    $commande = $this->commandeRepository->trouverCommandeParId($commandeId);
+
+    VerifService::verifExisteEnBase($commande, 'cette commande');
+    VerifService::verifExisteEnBase($this->statusRepository->trouverStatutParId($statut), 'ce statut');
+
+    if($commande->getStatusId() === STATUT_ANNULEE || $commande->getStatusId() === STATUT_TERMINEE){
+      throw new Exception('Le statut d\'une commande annulée ou terminée ne peut être modifié');
+    }
+
+    if($statut === STATUT_ANNULEE){
+      throw new Exception('Veuillez gérer l\'annulation avec le bouton annuler');
+    }
+
+    if($statut === STATUT_ATTEND_RETOUR || ($statut === STATUT_TERMINEE && $commande->getStatusId() !== STATUT_ATTEND_RETOUR)){
+      throw new Exception('Ce changement de statut n\'est pas autorisé');
+    }
+
+    $this->changerStatutCommande($commandeId, $statut);
   }
 
-  private function changerStatutCommande(int $commandeId, int $status)
+  private function changerStatutCommande(int $commandeId, int $statut)
   {
-    $this->commandeRepository->modifierStatusCommande($commandeId, $status);
+    $this->commandeRepository->modifierStatusCommande($commandeId, $statut);
     $this->actionModifStatus($commandeId);
   }
 
@@ -563,8 +601,12 @@ class CommandeService
             $necessiteRetour = true;
           }
         }
+
+        /* 
+          PLUS DE MAIL DIRECT POUR LIVREE, DIRECT AU NIVEAU D'ATTENTE DE RETOUR ET TERMINEE
+        */
         // Mail commande livrée
-        $html = $this->mailService->recupererHtml('commande/statuts/livreMail', [
+        /* $html = $this->mailService->recupererHtml('commande/statuts/livreMail', [
           'prenom' => $user->getPrenom(), 
           'nbCommande' => $commande->getNbCommande(), 
           'adresseLivraison' => $commande->getLieuLivraison()
@@ -572,7 +614,8 @@ class CommandeService
         $objet = 'Commande livrée';
         file_put_contents(APP_ROOT . '/public/afficheMail.php', $html);
         //$this->mailService->envoyer($user->getEmail(), $objet, $html);
-        sleep(10);
+        //sleep(10);
+         */
         if($necessiteRetour === false){
           $this->changerStatutCommande($commandeId, STATUT_TERMINEE);
         }else{

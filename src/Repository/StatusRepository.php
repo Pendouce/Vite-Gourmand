@@ -23,4 +23,21 @@ class StatusRepository extends Repository
 
     return $tabStatus;
   }
+
+  public function trouverStatutParId(int $statutId)
+  {
+    $sql = 'SELECT * FROM status WHERE status_id = :status_id';
+
+    $statement = $this->pdo->prepare($sql);
+    $statement->bindValue(':status_id', $statutId, PDO::PARAM_INT);
+    $statement->execute();
+
+    $statut = $statement->fetch(PDO::FETCH_ASSOC);
+
+    if ($statut == false) {
+      return false;
+    }
+
+    return Status::creerEtHydrate($statut);
+  }
 }

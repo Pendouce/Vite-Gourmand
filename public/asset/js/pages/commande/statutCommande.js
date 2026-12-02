@@ -38,7 +38,8 @@ if (divStatut) {
         statut.dataset.classeStatutCommande = classeStatut;
         statut.dataset.statutId = id.value;
       } else {
-        const divBlockRetourMessage = statut.querySelector(".divBlockRetourMessage");
+        //const divBlockRetourMessage = statut.querySelector(".divBlockRetourMessage");
+        const divBlockRetourMessage = statut.closest(".divCommande").querySelector(".divBlockRetourMessage");
         divBlockRetourMessage.textContent = result.message;
         divBlockRetourMessage.classList.add("erreur");
         id.value = statut.dataset.statutId;
