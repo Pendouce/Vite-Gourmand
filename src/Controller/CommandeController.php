@@ -184,11 +184,12 @@ class CommandeController extends Controller
         $statuts[$commande->getCommandeId()] = $this->commandeService->afficherListeStatusCommandes($commande);
       }
       $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
+      $pageCommande = true;
 
       $this->render('pages/employe/commandes', [
         'commandes' => $commandes, 
         'statuts' => $statuts, 'statut' => $statut,
-        'titre' => 'commandes'
+        'pageCommande' => $pageCommande, 'titre' => 'commandes'
       ]);
     }
 
@@ -197,13 +198,14 @@ class CommandeController extends Controller
       
       $userId = $_SESSION['user_id'];
       $role = $_SESSION['role_id'];
+      $pageCommande = false;
 
       try{
         $commandes = $this->commandeService->afficherCommandesUser($userId, $role);
         $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
 
         $this->render('pages/client/mesCommandes', ['commandes' => $commandes, 'statut' => $statut,
-        'titre' => 'mes commandes']);
+        'pageCommande' => $pageCommande, 'titre' => 'mes commandes']);
       }catch(Exception $e){
         $_SESSION['erreur'] = $e->getMessage();
       }
