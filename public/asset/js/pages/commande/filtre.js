@@ -15,6 +15,8 @@ const filtrePeriode = document.getElementById("filtrePeriode");
 const divFiltrePeriode = document.getElementById("divFiltrePeriode");
 const divListeCommande = document.getElementById("divListeCommande");
 const reinitialiserFiltre = document.getElementById("reinitialiserFiltre");
+const divNbFiltre = document.getElementById("divNbFiltre");
+const nbFiltre = document.getElementById("nbFiltre");
 
 gererToggle(btnStatuts, filtreStatuts);
 fermerAuClicExterieur(btnStatuts, divFiltreStatuts, filtreStatuts);
@@ -24,6 +26,26 @@ fermerAuClicExterieur(btnPrestas, divFiltrePrestas, filtrePrestas);
 
 gererToggle(btnPeriode, filtrePeriode);
 fermerAuClicExterieur(btnPeriode, divFiltrePeriode, filtrePeriode);
+
+const nbCommandeFiltre = (form) => {
+  const inputsRempli = [];
+
+  form.forEach((value) => {
+    if (value !== "") inputsRempli.push(value);
+  });
+
+  if (inputsRempli.length > 0) {
+    divNbFiltre.classList.remove("hidden");
+    divNbFiltre.classList.add("block");
+    nbFiltre.textContent = inputsRempli.length;
+  } else {
+    divNbFiltre.classList.remove("block");
+    divNbFiltre.classList.add("hidden");
+  }
+
+  console.log(inputsRempli.length);
+  console.log(inputsRempli);
+};
 
 const filtrerCommande = async () => {
   const formData = new FormData(formFiltreCommande);
@@ -39,8 +61,7 @@ const filtrerCommande = async () => {
     afficheDetailCommande();
     fermerModalCommande();
     gererAnnulationCommande();
-
-    //console.log(divListeCommande.children.length);
+    nbCommandeFiltre(formData);
   } catch (e) {
     console.error(e);
   }

@@ -296,7 +296,7 @@ class CommandeController extends Controller
     $this->render('partials/commandes', [
       'commandes' => $commandes, 'listeStatutsFiltre' => $listeStatuts,
       'statuts' => $statuts, 'statut' => $statut,
-      'listePrestas' => $listePrestas,
+      'listePrestas' => $listePrestas, 'pageFiltre' => true,
       'pageCommande' => true, 'titre' => 'filtre commandes'
     ]);
   }

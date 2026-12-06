@@ -20,7 +20,7 @@
           <input id="recherchePlatBoisson" class="petit-input bg-fond-carte/60" name="plat_boisson" type="text" placeholder="Plat, Boisson">
           <input class="petit-input bg-fond-carte/60" type="text" name="commande_user" placeholder="Dupont, Jean, #455" id="rechercheClient">
       </div>
-      <div class="flex justify-evenly items-center flex-wrap gap-y-4">
+      <div class="flex justify-evenly items-center flex-wrap gap-y-6">
         <div id="divFiltreStatuts" class="relative">
           <button id="btnStatuts" class="flex gap-1 items-center hover:text-primary" type="button" aria-expanded="false">
             Statuts
@@ -81,7 +81,14 @@
             </div>
           </div>
         </div>
-        <div class="basis-full md:basis-auto ml-auto md:ml-0 flex justify-end">
+        <div class="basis-full md:basis-auto ml-auto md:ml-0 flex justify-end relative">
+
+          <div id="divNbFiltre" class="absolute -top-4 right-2 hidden">
+            <div class="bg-texte rounded-full w-5 h-5 flex items-center justify-center">
+              <span id="nbFiltre" class="text-xs text-fond-carte"></span>
+            </div>
+          </div>
+
           <button id="reinitialiserFiltre" class="btn-form-dark px-4 text-sm hover:bg-texte/60" type="button" >Réinitialiser les filtres</button>
         </div>
       </div>

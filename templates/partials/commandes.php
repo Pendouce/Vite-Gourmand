@@ -3,6 +3,7 @@
 <?php /** @var string $statut */ ?>
 <?php /** @var string $csrfToken */ ?>
 <?php /** @var string $pageCommande */?>
+<?php /** @var string $pageFiltre */?>
 
   <div class="divBlockRetour w-full py-6">
       <?php if (isset($_SESSION['succes'])): ?>
@@ -60,6 +61,10 @@
             <div id="detailCommandeModal" class="hidden pt-6"></div>
         </div>
       </div>
+
+      <?php if(empty($commandes) && $pageFiltre): ?>
+        <h2 class="font-h2 text-2xl lg:text-3xl text-texte/60 text-center col-span-full p-6">Aucun résultat pour cette recherche.</h2>
+      <?php else: ?>
       
       <!-- Commandes -->
       <div>
@@ -140,4 +145,5 @@
               </div>
             </div>
         <?php endforeach; ?>
+      <?php endif; ?>
   </div>
