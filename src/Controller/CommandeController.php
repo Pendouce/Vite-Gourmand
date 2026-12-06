@@ -178,18 +178,19 @@ class CommandeController extends Controller
       $role = $_SESSION['role_id'];
 
       $commandes = $this->commandeService->afficherCommandes($role);
-      //$statuts = $this->commandeService->afficherListeStatusCommandes();
       $statuts = [];
       foreach ($commandes as $commande) {
         $statuts[$commande->getCommandeId()] = $this->commandeService->afficherListeStatusCommandes($commande);
       }
       $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
-      $pageCommande = true;
+      $listeStatuts = $this->commandeService->afficherStatusCommandes();
+      $listePrestas = $this->prestationService->afficherPrestation($role);
 
       $this->render('pages/employe/commandes', [
-        'commandes' => $commandes, 
+        'commandes' => $commandes, 'listeStatuts' => $listeStatuts,
         'statuts' => $statuts, 'statut' => $statut,
-        'pageCommande' => $pageCommande, 'titre' => 'commandes'
+        'listePrestas' => $listePrestas,
+        'pageCommande' => true, 'titre' => 'commandes'
       ]);
     }
 
@@ -249,43 +250,56 @@ class CommandeController extends Controller
     }catch(Exception $e){
       echo json_encode(['succes' => false, 'erreur' => $e->getMessage()]);
     }
-    
-    //$this->render('partials/detailCommande', ['commande' => $commande, 'statut' => $statut]);
   }
 
+  public function afficherCommandeFiltre()
+  {
+    $this->accesPage([ROLE_ADMIN, ROLE_EMPLOYE]);
 
-    public function afficherCommandeFiltre()
-    {
-      $this->accesPage([ROLE_ADMIN, ROLE_EMPLOYE]);
+    $commandesFiltre = [];
 
-      $commandesFiltre = [];
-
-      if(!empty($_GET['menu'])){
-        $commandesFiltre['menu'] = $_GET['menu'];
-      }
-
-      if(!empty($_GET['boisson'])){
-        $commandesFiltre['boisson'] = $_GET['boisson'];
-      }
-
-      if(!empty($_GET['user'])){
-        $commandesFiltre['user'] = $_GET['user'];
-      }
-
-      if(!empty($_GET['status_id'])){
-        $commandesFiltre['status_id'] = $_GET['status_id'];
-      }
-
-      if(!empty($_GET['nb_commande'])){
-        $commandesFiltre['nb_commande'] = $_GET['nb_commande'];
-      }
-
-      $role = $_SESSION['role_id'];
-
-      $commandes = $this->commandeService->afficherCommandesFiltre($commandesFiltre, $role);
-      $status = $this->commandeService->afficherStatusCommandes();
-      $this->render('pages/employe/commandesFiltre' , ['commandes' => $commandes, 'status' => $status]);
+    if (!empty($_GET['plat_boisson'])) {
+        $commandesFiltre['plat_boisson'] = $_GET['plat_boisson'];
     }
+
+    if (!empty($_GET['commande_user'])) {
+        $commandesFiltre['commande_user'] = $_GET['commande_user'];
+    }
+
+    if (!empty($_GET['status_id'])) {
+        $commandesFiltre['status_id'] = $_GET['status_id'];
+    }
+
+    if (!empty($_GET['presta_id'])) {
+        $commandesFiltre['presta_id'] = $_GET['presta_id'];
+    }
+
+    if (!empty($_GET['date_debut'])) {
+        $commandesFiltre['date_debut'] = $_GET['date_debut'];
+    }
+
+    if (!empty($_GET['date_fin'])) {
+        $commandesFiltre['date_fin'] = $_GET['date_fin'];
+    }
+
+    $role = $_SESSION['role_id'];
+
+    $commandes = $this->commandeService->afficherCommandesFiltre($commandesFiltre, $role);
+    $statuts = [];
+    foreach ($commandes as $commande) {
+      $statuts[$commande->getCommandeId()] = $this->commandeService->afficherListeStatusCommandes($commande);
+    }
+    $statut = $this->afficheStatut($this->commandeService->afficherStatusCommandes());
+    $listeStatuts = $this->commandeService->afficherStatusCommandes();
+    $listePrestas = $this->prestationService->afficherPrestation($role);
+
+    $this->render('partials/commandes', [
+      'commandes' => $commandes, 'listeStatutsFiltre' => $listeStatuts,
+      'statuts' => $statuts, 'statut' => $statut,
+      'listePrestas' => $listePrestas,
+      'pageCommande' => true, 'titre' => 'filtre commandes'
+    ]);
+  }
 
     public function modifierCommande()
     {

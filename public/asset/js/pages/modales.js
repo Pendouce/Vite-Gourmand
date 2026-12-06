@@ -40,7 +40,7 @@ const gererActionListeBtn = (config) => {
       //document.querySelector(config.nom).textContent = nom;
       // J'assigigne a idEmploye la valeur de l'id employe (idEmploye = id selectionné)
       document.querySelector(config.id).value = id;
-      ouvrirModal(modalContainer);
+      ouvrirModal(document.getElementById("modalContainer"));
     });
   });
 };
@@ -68,7 +68,7 @@ if (btnGererTypePresta) {
   });
 }
 
-if (modalContainer) {
+/* if (modalContainer) {
   modalContainer.addEventListener("click", (event) => {
     if (event.target === modalContainer) fermerModal(modalContainer);
   });
@@ -76,6 +76,14 @@ if (modalContainer) {
 
 if (btnAnnuler) {
   btnAnnuler.addEventListener("click", () => fermerModal(modalContainer));
-}
+} */
+
+document.addEventListener("click", (event) => {
+  const modal = document.getElementById("modalContainer");
+  if (!modal) return;
+  if (event.target === modal || event.target.closest("#btnAnnuler")) {
+    fermerModal(modal);
+  }
+});
 
 export { ouvrirModal, fermerModal, gererActionListeBtn };

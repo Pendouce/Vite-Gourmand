@@ -91,39 +91,39 @@ class MenuRepository extends Repository
   {
     $sql = 'SELECT DISTINCT menu.* FROM menu ';
 
-    $condtion = [];
+    $condition = [];
     $params = [];
 
     if(!empty($filtres['evenement_id'])){
       // Ajoute la jointure a la requette
       $sql .= ' INNER JOIN menu_evenement ON menu_evenement.menu_id = menu.menu_id';
-      $this->ajouterFiltreMultiple('menu_evenement.evenement_id', (array) $filtres['evenement_id'], $condtion);
+      $this->ajouterFiltreMultiple('menu_evenement.evenement_id', (array) $filtres['evenement_id'], $condition);
 
     }
 
     if(!empty($filtres['theme_id'])){
       $sql .= ' INNER JOIN menu_theme ON menu_theme.menu_id = menu.menu_id';
-      $this->ajouterFiltreMultiple('menu_theme.theme_id', (array) $filtres['theme_id'], $condtion);
+      $this->ajouterFiltreMultiple('menu_theme.theme_id', (array) $filtres['theme_id'], $condition);
     }
 
     if(!empty($filtres['regime_id'])){
       $sql .= ' INNER JOIN menu_regime ON menu_regime.menu_id = menu.menu_id';
-      $this->ajouterFiltreMultiple('menu_regime.regime_id', (array) $filtres['regime_id'], $condtion);
+      $this->ajouterFiltreMultiple('menu_regime.regime_id', (array) $filtres['regime_id'], $condition);
 
     }
 
     if(!empty($filtres['prix_personne'])){
-      $condtion[] = 'prix_personne <= :prix_personne';
+      $condition[] = 'prix_personne <= :prix_personne';
       $params[':prix_personne'] = $filtres['prix_personne'];
     }
 
     if(!empty($filtres['nombre_personne_min'])){
-      $condtion[] = 'nombre_personne_min <= :nombre_personne_min';
+      $condition[] = 'nombre_personne_min <= :nombre_personne_min';
       $params[':nombre_personne_min'] = $filtres['nombre_personne_min'];
     }
 
-    if($condtion){
-      $sql .= " WHERE " .implode(" AND ", $condtion);
+    if($condition){
+      $sql .= " WHERE " .implode(" AND ", $condition);
     }
 
     $statement = $this->pdo->prepare($sql);
@@ -137,14 +137,6 @@ class MenuRepository extends Repository
     }
 
     return $tabMenuFiltre;
-  }
-
-  // Je m'assure que je n'envoie que des ints à la bdd
-  // et j'ajoute la condition IN
-  private function ajouterFiltreMultiple(string $colonne, array $ids, array &$conditions): void
-  {
-    $ids = array_map('intval', $ids);
-    $conditions[] = $colonne . ' IN (' . implode(', ', $ids) . ')';
   }
 
   // Trouver tous les menu contenants plat_id

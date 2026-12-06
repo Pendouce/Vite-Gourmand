@@ -79,7 +79,7 @@ class NavService
   // Methode pour l'affichage des liens de commandes
   public function lienCommande(int $role, string $page): array
   {
-    $carteRole = match ($role) {
+    $commandeRole = match ($role) {
       ROLE_ADMIN, ROLE_EMPLOYE =>[
         ['label' => 'Commandes', 'url' => '/commandes'],
         ['label' => 'Mes commandes', 'url' => '/mesCommandes'],
@@ -89,13 +89,13 @@ class NavService
       ],
     };
 
-    foreach($carteRole as &$carte){
+    foreach($commandeRole as &$carte){
       $carte['classeActive'] = $carte['url'] === $page ? 'active' : "";
     }
 
     unset($carte);
 
-    return $carteRole;
+    return $commandeRole;
   }
 
 

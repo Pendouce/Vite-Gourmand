@@ -1,8 +1,5 @@
 import { fermerModal, ouvrirModal, gererActionListeBtn } from "../modales.js";
 
-const modalContainerCommande = document.querySelectorAll(".modal-container-commande");
-const btnFermerModalCommande = document.querySelectorAll(".btnFermerModalCommande");
-
 /* Gesteion de l'affichage de la page detail dans la modal */
 const afficheDetail = (config) => {
   config.btnDetails.forEach((btn) => {
@@ -44,40 +41,53 @@ const nettoyerModal = (config) => {
 };
 
 /* Gestion de la fermeture des modales */
-btnFermerModalCommande.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const modal = btn.closest(".modal-container-commande");
-    fermerModal(modal);
-  });
-});
 
-modalContainerCommande.forEach((modalContainer) => {
-  modalContainer.addEventListener("click", (event) => {
-    if (event.target === modalContainer) fermerModal(modalContainer);
+const fermerModalCommande = () => {
+  const modalContainerCommande = document.querySelectorAll(".modal-container-commande");
+  const btnFermerModalCommande = document.querySelectorAll(".btnFermerModalCommande");
+
+  btnFermerModalCommande.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const modal = btn.closest(".modal-container-commande");
+      fermerModal(modal);
+    });
   });
-});
+
+  modalContainerCommande.forEach((modalContainer) => {
+    modalContainer.addEventListener("click", (event) => {
+      if (event.target === modalContainer) fermerModal(modalContainer);
+    });
+  });
+};
+
+fermerModalCommande();
 
 /* Mes commandes */
 
-const modalDetailcommande = document.getElementById("modalDetailcommande");
-const detailCommandeModal = document.getElementById("detailCommandeModal");
-const btnDetailCommande = document.querySelectorAll(".btnDetailCommande");
-const btnAnnulerCommande = document.querySelectorAll(".btnAnnulerCommande");
+const afficheDetailCommande = () => {
+  const modalDetailcommande = document.getElementById("modalDetailcommande");
+  const detailCommandeModal = document.getElementById("detailCommandeModal");
+  const btnDetailCommande = document.querySelectorAll(".btnDetailCommande");
 
-if (modalDetailcommande) {
-  const configModalCommande = {
-    api: "api/detailCommande",
-    classe: ".divCommande",
-    btnDetails: btnDetailCommande,
-    modal: modalDetailcommande,
-    detailModal: detailCommandeModal,
-  };
+  if (modalDetailcommande) {
+    const configModalCommande = {
+      api: "api/detailCommande",
+      classe: ".divCommande",
+      btnDetails: btnDetailCommande,
+      modal: modalDetailcommande,
+      detailModal: detailCommandeModal,
+    };
 
-  afficheDetail(configModalCommande);
+    afficheDetail(configModalCommande);
 
-  btnDetailCommande.forEach((btn) => {
-    btn.addEventListener("click", () => ouvrirModal(modalDetailcommande));
-  });
+    btnDetailCommande.forEach((btn) => {
+      btn.addEventListener("click", () => ouvrirModal(modalDetailcommande));
+    });
+  }
+};
+
+const gererAnnulationCommande = () => {
+  const btnAnnulerCommande = document.querySelectorAll(".btnAnnulerCommande");
 
   const configAnnulationCommande = {
     nomBtn: btnAnnulerCommande,
@@ -90,6 +100,16 @@ if (modalDetailcommande) {
   }
 
   gererActionListeBtn(configAnnulationCommande);
-}
+};
 
-export { retourListe, afficheDetail, nettoyerModal };
+afficheDetailCommande();
+gererAnnulationCommande();
+
+export {
+  retourListe,
+  afficheDetail,
+  nettoyerModal,
+  afficheDetailCommande,
+  gererAnnulationCommande,
+  fermerModalCommande,
+};

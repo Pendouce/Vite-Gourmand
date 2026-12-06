@@ -2,17 +2,26 @@ const lienNavbar = document.getElementById("navLiens");
 const divMenuBurger = document.getElementById("divMenuBurger");
 const burgerBtn = document.getElementById("btnBurger");
 
-burgerBtn.addEventListener("click", () => {
-  const $ouvert = burgerBtn.getAttribute("aria-expanded") === "true";
+const gererToggle = (btn, element) => {
+  btn.addEventListener("click", () => {
+    const $ouvert = btn.getAttribute("aria-expanded") === "true";
 
-  burgerBtn.setAttribute("aria-expanded", !$ouvert);
-  lienNavbar.classList.toggle("hidden");
-});
+    btn.setAttribute("aria-expanded", !$ouvert);
+    element.classList.toggle("hidden");
+  });
+};
 
-document.addEventListener("click", (e) => {
-  burgerBtn.setAttribute("aria-expanded", "false");
+const fermerAuClicExterieur = (btn, div, element) => {
+  document.addEventListener("click", (e) => {
+    btn.setAttribute("aria-expanded", "false");
 
-  if (!burgerBtn.contains(e.target) && !divMenuBurger.contains(e.target)) {
-    lienNavbar.classList.add("hidden");
-  }
-});
+    if (!btn.contains(e.target) && !div.contains(e.target)) {
+      element.classList.add("hidden");
+    }
+  });
+};
+
+gererToggle(burgerBtn, lienNavbar);
+fermerAuClicExterieur(burgerBtn, divMenuBurger, lienNavbar);
+
+export { gererToggle, fermerAuClicExterieur };

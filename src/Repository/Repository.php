@@ -40,4 +40,12 @@ class Repository
 
     return $statement->fetchColumn() > 0;
   }
+
+  // Je m'assure que je n'envoie que des ints à la bdd
+  // et j'ajoute la condition IN
+  public function ajouterFiltreMultiple(string $colonne, array $ids, array &$conditions): void
+  {
+    $ids = array_map('intval', $ids);
+    $conditions[] = $colonne . ' IN (' . implode(', ', $ids) . ')';
+  }
 }

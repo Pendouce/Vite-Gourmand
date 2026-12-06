@@ -119,41 +119,56 @@ class CommandeRepository extends Repository
     $condition = [];
     $params = [];
 
-    $sql = 'SELECT DISTINCT commande.* FROM commande';
+    $sql = 'SELECT DISTINCT commande.*, status.libelle FROM commande';
+    $sql .= ' INNER JOIN status ON commande.status_id = status.status_id';
 
-    if(!empty($filtres['menu'])){
+    if(!empty($filtres['plat_boisson'])){
       $sql .= ' INNER JOIN commande_menu ON commande_menu.commande_id = commande.commande_id';
       $sql .= ' INNER JOIN menu ON menu.menu_id = commande_menu.menu_id';
-      $condition[] = 'menu.titre LIKE :menu_titre';
-      $params[':menu_titre'] = '%' . $filtres['menu'] . '%';
+      $sql .= ' INNER JOIN menu_plat ON menu.menu_id = menu_plat.menu_id';
+      $sql .= ' INNER JOIN plat ON plat.plat_id = menu_plat.plat_id';
+      $sql .= ' LEFT JOIN commande_boisson ON commande_boisson.commande_id = commande.commande_id';
+      $sql .= ' LEFT JOIN boisson ON boisson.boisson_id = commande_boisson.boisson_id';
+      $condition[] = '(plat.titre LIKE :plat_titre OR boisson.nom_boisson LIKE :boisson)';
+      $params[':plat_titre'] = '%' . $filtres['plat_boisson'] . '%';
+      $params[':boisson'] = '%' . $filtres['plat_boisson'] . '%';
     }
 
-    if(!empty($filtres['boisson'])){
-      $sql .= ' INNER JOIN commande_boisson ON commande_boisson.commande_id = commande.commande_id';
-      $sql .= ' INNER JOIN boisson ON boisson.boisson_id = commande_boisson.boisson_id';
-      $condition[] = 'boisson.nom LIKE :boisson';
-      $params[':boisson'] = '%' . $filtres['boisson'] . '%';
-    }
-
-    if(!empty($filtres['user'])){
+    if(!empty($filtres['commande_user'])){
       $sql .= ' INNER JOIN user ON user.user_id = commande.user_id';
-      $condition[] = '(user.nom LIKE :user OR user.prenom LIKE :user)';
-      $params[':user'] = '%' . $filtres['user'] . '%';
+      $condition[] = '(user.nom LIKE :nom OR user.prenom LIKE :prenom OR nb_commande LIKE :nb_commande)';
+      $params[':nom'] = '%' . $filtres['commande_user'] . '%';
+      $params[':prenom'] = '%' . $filtres['commande_user'] . '%';
+      $params[':nb_commande'] = '%' . $filtres['commande_user'] . '%';
     }
 
     if(!empty($filtres['status_id'])){
-      $condition[] = 'status_id = :status_id';
-      $params[':status_id'] = $filtres['status_id'];
+      $this->ajouterFiltreMultiple('commande.status_id', (array) $filtres['status_id'], $condition);
     }
 
-    if(!empty($filtres['nb_commande'])){
-      $condition[] = ' nb_commande LIKE :nb_commande';
-      $params[':nb_commande'] = '%' . $filtres['nb_commande'] . '%';
+    if(!empty($filtres['presta_id'])){
+      $sql .= ' LEFT JOIN commande_prestation ON commande_prestation.commande_id = commande.commande_id';
+      $this->ajouterFiltreMultiple('commande_prestation.prestation_id', (array) $filtres['presta_id'], $condition);
+    }
+
+    if(!empty($filtres['date_debut']) && !empty( $filtres['date_fin'])){
+      $condition[] = 'date_livraison BETWEEN :date_debut AND :date_fin';
+      $params[':date_debut'] = $filtres['date_debut'];
+      $params[':date_fin'] = $filtres['date_fin'];
+    }elseif(!empty($filtres['date_debut'])){
+      $condition[] = 'date_livraison >= :date_debut';
+      $params[':date_debut'] = $filtres['date_debut'];
+
+    }elseif(!empty($filtres['date_fin'])){
+      $condition[] = 'date_livraison <= :date_fin';
+      $params[':date_fin'] = $filtres['date_fin'];
     }
 
     if($condition){
       $sql .= " WHERE " .implode(" AND ", $condition);
     }
+
+    $sql .= " ORDER BY commande.status_id, commande.date_livraison";
 
     $statement = $this->pdo->prepare($sql);
     $statement->execute($params);

@@ -25,5 +25,11 @@ const formModifCommande = document.getElementById("formModifCommande");
 if (formModifCommande) {
   await import("./pages/commande/modification.js");
 }
-//import "./pages/commande/commande.js";
+
 import "./pages/commande/statutCommande.js";
+
+const filtreStatuts = document.getElementById("filtreStatuts");
+
+if (filtreStatuts) {
+  import("./pages/commande/filtre.js");
+}

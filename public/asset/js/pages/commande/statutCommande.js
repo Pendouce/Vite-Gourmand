@@ -1,5 +1,3 @@
-console.log("fichier statut ok");
-
 const divStatut = document.querySelectorAll(".divStatut");
 const csrfToken = document.getElementById("csrfToken");
 

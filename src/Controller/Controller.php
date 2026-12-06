@@ -43,7 +43,7 @@ class Controller
       $navService = ContainerId::getNavService();
       $params['navRole'] = $navService->lienNav($role);
       $params['carteRole'] = $navService->lienCarte($role, $page);
-      $params['carteRole'] = $navService->lienCommande($role, $page);
+      $params['commandeRole'] = $navService->lienCommande($role, $page);
 
       $estConnecte = isset($_SESSION['role_id']);
       $params['navConnexion'] = $navService->connexionNav($estConnecte);
