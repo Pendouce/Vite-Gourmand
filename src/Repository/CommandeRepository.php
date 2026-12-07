@@ -136,10 +136,14 @@ class CommandeRepository extends Repository
 
     if(!empty($filtres['commande_user'])){
       $sql .= ' INNER JOIN user ON user.user_id = commande.user_id';
-      $condition[] = '(user.nom LIKE :nom OR user.prenom LIKE :prenom OR nb_commande LIKE :nb_commande)';
-      $params[':nom'] = '%' . $filtres['commande_user'] . '%';
-      $params[':prenom'] = '%' . $filtres['commande_user'] . '%';
-      $params[':nb_commande'] = '%' . $filtres['commande_user'] . '%';
+
+      // Je boucle sur le tableau de mots, pour chaque mot, j'ajoute une condition
+      // qui le cherche dans le nom, le prenom ou le numero de commande.
+      // L'index donne un nom de parametre unique a chaque mot.
+      foreach($filtres['commande_user'] as $index => $mot){
+        $condition[] = '(user.nom LIKE :mot_' . $index . ' OR user.prenom LIKE :mot_' . $index . ' OR nb_commande LIKE :mot_' . $index . ')';
+        $params[':mot_' . $index] = '%' . $mot . '%';
+      }
     }
 
     if(!empty($filtres['status_id'])){

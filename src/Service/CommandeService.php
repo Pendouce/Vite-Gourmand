@@ -245,6 +245,12 @@ class CommandeService
   public function afficherCommandesFiltre(array $commandesFiltre, int $role)
   {
     if(!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYE])) throw new AccesRefuseException();
+
+    if(isset($commandesFiltre['commande_user'])){
+      $commandesFiltre['commande_user'] = trim($commandesFiltre['commande_user']); 
+      // Je coupe ma phrase en liste de mot
+      $commandesFiltre['commande_user'] = preg_split('/\s+/', $commandesFiltre['commande_user'], -1, PREG_SPLIT_NO_EMPTY);
+    }
     $commandes = $this->commandeRepository->trouverCommandeFiltre($commandesFiltre);
 
     return $commandes;

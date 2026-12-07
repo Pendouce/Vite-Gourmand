@@ -82,13 +82,11 @@
           </div>
         </div>
         <div class="basis-full md:basis-auto ml-auto md:ml-0 flex justify-end relative">
-
           <div id="divNbFiltre" class="absolute -top-4 right-2 hidden">
             <div class="bg-texte rounded-full w-5 h-5 flex items-center justify-center">
               <span id="nbFiltre" class="text-xs text-fond-carte"></span>
             </div>
           </div>
-
           <button id="reinitialiserFiltre" class="btn-form-dark px-4 text-sm hover:bg-texte/60" type="button" >Réinitialiser les filtres</button>
         </div>
       </div>

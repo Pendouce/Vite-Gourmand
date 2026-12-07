@@ -28,23 +28,20 @@ gererToggle(btnPeriode, filtrePeriode);
 fermerAuClicExterieur(btnPeriode, divFiltrePeriode, filtrePeriode);
 
 const nbCommandeFiltre = (form) => {
-  const inputsRempli = [];
+  const inputsRemplis = [];
 
   form.forEach((value) => {
-    if (value !== "") inputsRempli.push(value);
+    if (value !== "") inputsRemplis.push(value);
   });
 
-  if (inputsRempli.length > 0) {
+  if (inputsRemplis.length > 0) {
     divNbFiltre.classList.remove("hidden");
     divNbFiltre.classList.add("block");
-    nbFiltre.textContent = inputsRempli.length;
+    nbFiltre.textContent = inputsRemplis.length;
   } else {
     divNbFiltre.classList.remove("block");
     divNbFiltre.classList.add("hidden");
   }
-
-  console.log(inputsRempli.length);
-  console.log(inputsRempli);
 };
 
 const filtrerCommande = async () => {
