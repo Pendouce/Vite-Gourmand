@@ -13,6 +13,7 @@ class CommandeRepository extends Repository
     private CommandeMenuRepository $commandeMenuRepository,
     private CommandePrestaRepository $commandePrestaRepository,
     private CommandeBoissonRepository $commandeBoissonRepository,
+    private StatusRepository $statutRepository,
   ) {
     parent::__construct();
   }
@@ -219,10 +220,12 @@ class CommandeRepository extends Repository
     $menusCommande = $this->commandeMenuRepository->trouverMenuDeLaCommande($commande->getCommandeId());
     $boissonsCommande = $this->commandeBoissonRepository->trouverBoissonDeLaCommande($commande->getCommandeId());
     $prestasCommande = $this->commandePrestaRepository->trouverPrestaDeLaCommande($commande->getCommandeId());
+    $historiqueStatutCommande = $this->statutRepository->trouverHistoriqueStatusDeLaCommande($commande->getCommandeId());
     $commande->setUser($userCommande);
     $commande->setCommandeMenus($menusCommande);
     $commande->setCommandeBoissons($boissonsCommande);
     $commande->setCommandePrestations($prestasCommande);
+    $commande->setCommandeStatut($historiqueStatutCommande);
 
     return $commande;
   }

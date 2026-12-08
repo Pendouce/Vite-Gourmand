@@ -22,6 +22,7 @@ class Commande extends Entity
   protected ?array $commandePrestations = null;
   protected ?array $commandeMenus = null;
   protected ?array $commandeBoissons = null;
+  protected ?array $commandeStatut = null;
 
   /**
    * Get the value of commandeId
@@ -289,6 +290,24 @@ class Commande extends Entity
   public function setUser(?User $user): self
   {
     $this->user = $user;
+
+    return $this;
+  }
+
+  /**
+   * Get the value of commandeStatut
+   */
+  public function getCommandeStatut(): ?array
+  {
+    return $this->commandeStatut;
+  }
+
+  /**
+   * Set the value of commandeStatut
+   */
+  public function setCommandeStatut(?array $commandeStatut): self
+  {
+    $this->commandeStatut = $commandeStatut;
 
     return $this;
   }

@@ -46,6 +46,17 @@ CREATE TABLE status(
   libelle VARCHAR(255) NOT NULL
 );
 
+CREATE TABLE commande_status(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  commande_id INT NOT NULL,
+  status_id INT NOT NULL,
+  date_modif DATETIME DEFAULT NOT NULL
+);
+
+ALTER table commande_status
+ADD CONSTRAINT fk_cmdd FOREIGN KEY (commande_id) REFERENCES commande (commande_id),
+ADD CONSTRAINT fk_sta FOREIGN KEY (status_id) REFERENCES status (status_id);
+
 ALTER table commande
 ADD CONSTRAINT fk_us FOREIGN KEY (user_id) REFERENCES user (user_id),
 ADD CONSTRAINT fk_st FOREIGN KEY (status_id) REFERENCES status (status_id);
@@ -107,7 +118,7 @@ ALTER TABLE commande_prestation DROP COLUMN montant_penalite;
 ALTER TABLE commande_prestation ADD COLUMN montant_prestation DOUBLE;
 ALTER TABLE commande_prestation ADD COLUMN adresse_presta VARCHAR(255);
 ALTER TABLE commande_prestation
-ADD CONSTRAINT fk_cmd Foreign Key (commande_id) REFERENCES commande (commande_id),
+ADD CONSTRAINT fk_com Foreign Key (commande_id) REFERENCES commande (commande_id),
 ADD CONSTRAINT fk_prt Foreign Key (prestation_id) REFERENCES prestation (prestation_id);
 
 ALTER TABLE avis

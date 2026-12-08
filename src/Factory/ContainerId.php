@@ -99,7 +99,8 @@ class ContainerId
         new UserRepository(),
         new CommandeMenuRepository(),
         new CommandePrestaRepository(),
-        new CommandeBoissonRepository()
+        new CommandeBoissonRepository(),
+        new StatusRepository()
       ),
       new CommandePrestaRepository(),
       new CommandeMenuRepository(),
@@ -133,7 +134,8 @@ class ContainerId
         new UserRepository(),
         new CommandeMenuRepository(),
         new CommandePrestaRepository(),
-        new CommandeBoissonRepository()
+        new CommandeBoissonRepository(),
+        new StatusRepository()
       )
     );
   }

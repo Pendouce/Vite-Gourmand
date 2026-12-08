@@ -123,6 +123,7 @@ class CommandeService
         $this->ajouterMenuCommande($commandeId, $dataMenu);
         $this->ajouterPrestaCommande($commandeId, $prixTotalPresta, $dataPresta, $dataMenu);
         $this->ajouterBoissonCommande($commandeId, $dataBoisson);
+        $this->statusRepository->creerHistoriqueStatusDeLaCommande($commandeId, $data['status_id'], $data['date_commande']);
 
       $this->commandeRepository->commit();
     }catch(Exception $e){
@@ -546,10 +547,29 @@ class CommandeService
     $this->changerStatutCommande($commandeId, $statut);
   }
 
-  private function changerStatutCommande(int $commandeId, int $statut)
+  private function changerStatutCommande(int $commandeId, int $statutId)
   {
-    $this->commandeRepository->modifierStatusCommande($commandeId, $statut);
-    $this->actionModifStatus($commandeId);
+    $date = new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'))->format('Y-m-d H:i:s');
+    $transactionDejaOuverte = $this->commandeRepository->inTransaction();
+
+    try {
+      if (!$transactionDejaOuverte) {
+        $this->commandeRepository->beginTransaction();
+      }
+
+      $this->commandeRepository->modifierStatusCommande($commandeId, $statutId);
+      $this->statusRepository->creerHistoriqueStatusDeLaCommande($commandeId, $statutId, $date);
+      $this->actionModifStatus($commandeId);
+
+      if (!$transactionDejaOuverte) {
+        $this->commandeRepository->commit();
+      }
+    } catch (Exception $e) {
+      if (!$transactionDejaOuverte) {
+        $this->commandeRepository->rollBack();
+      }
+      throw new Exception('Erreur lors de la modification du statut de la commande : ' . $e->getMessage());
+    }
   }
 
   private function actionModifStatus(int $commandeId)

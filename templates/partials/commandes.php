@@ -64,6 +64,8 @@
 
       <?php if(empty($commandes) && $pageFiltre): ?>
         <h2 class="font-h2 text-2xl lg:text-3xl text-texte/60 text-center col-span-full p-6">Aucun résultat pour cette recherche.</h2>
+      <?php elseif(empty($commandes)): ?>
+        <h2 class="font-h2 text-2xl lg:text-3xl text-texte/60 text-center col-span-full p-6">Aucune commande pour le moment.</h2>
       <?php else: ?>
       
       <!-- Commandes -->

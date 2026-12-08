@@ -1,5 +1,6 @@
 <?php /** @var object $commande */ ?>
 <?php /** @var string $statut */ ?>
+<?php /** @var array $statutHistorique */ ?>
 
 <div class="py-4 mt-6">
   <div class="flex flex-col gap-8">
@@ -115,6 +116,15 @@
           
         </div>
       </div>
+    </div>
+
+    <div class="flex gap-4 flex-wrap">
+      <?php foreach($commande->getCommandeStatut() as $historique): ?>
+        <div class=" w-40 <?= $statutHistorique[$historique->getStatusId()] ?>">
+          <p ><?= htmlspecialchars($historique->getLibelle()) ?></p>
+          <p class="text-texte"><?= htmlspecialchars($historique->getDateModif()->format('d/m/Y H:i')) ?></p>
+        </div>
+      <?php endforeach; ?>
     </div>
 
   </div>

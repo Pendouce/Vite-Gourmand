@@ -19,6 +19,12 @@ class Repository
     $this->pdo->beginTransaction();
   }
 
+  // Vérifie si une transaction est actuellement active.
+  public function inTransaction(): bool
+  {
+    return $this->pdo->inTransaction();
+  }
+
   // Valide la transaction et rend toutes les modifications permanentes.
   public function commit(): void
   {
