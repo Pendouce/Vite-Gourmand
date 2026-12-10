@@ -1,3 +1,4 @@
+import { actualiserLivraison } from "./calculEtAffichage.js";
 const divBlockRetourMsg = document.querySelector(".divBlockRetourMsg");
 const msgSucces = document.getElementById("msgSucces");
 
@@ -9,11 +10,7 @@ const envoyerDonneesCommande = async (form) => {
       body: formData,
     });
 
-    const resultt = await res.clone().text();
-    console.log(resultt);
-
     const result = await res.json();
-    console.log(result);
 
     if (result.succes) {
       window.location.href = result.redirection;
@@ -42,6 +39,7 @@ export async function brancherFormulaire(form) {
 
     const btn = event.submitter;
     btn.disabled = true;
+    await actualiserLivraison();
     divBlockRetourMsg.innerHTML = "";
     divBlockRetourMsg.classList.remove("erreur");
 
